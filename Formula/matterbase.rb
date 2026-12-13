@@ -2,13 +2,13 @@ class Matterbase < Formula
   desc "Table view on frontmatter and YAML records in Markdown notes"
   homepage "https://github.com/rhsev/matterbase"
   if Hardware::CPU.arm?
-    url "https://github.com/rhsev/matterbase/releases/download/v0.10.1/matterbase-macos-arm64"
-    sha256 "9f6e46df84c0ff2ad4cf0772901849679e3805b87d90c14394bba35e2b5e8d7e"
+    url "https://github.com/rhsev/matterbase/releases/download/v0.11.0/matterbase-macos-arm64"
+    sha256 "5fa0e7564b9eb0f09d2ee7c848f420d8765070c975800f06bf97a6e3c59ed828"
   else
-    url "https://github.com/rhsev/matterbase/releases/download/v0.10.1/matterbase-macos-amd64"
-    sha256 "c2bb857186e06e665919be8a8309a1dde26d9f220521d38f01dc9b8863b130cf"
+    url "https://github.com/rhsev/matterbase/releases/download/v0.11.0/matterbase-macos-amd64"
+    sha256 "f143acf6c5de664e75b9b15d2624c79c4f84d7a44b00d05498ba6bac828def03"
   end
-  version "0.10.1"
+  version "0.11.0"
   license "MIT"
 
   depends_on :macos
