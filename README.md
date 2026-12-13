@@ -7,6 +7,17 @@ Homebrew formulae for the command-line tools at
 brew install rhsev/tap/grubber
 ```
 
+Homebrew loads formulae from a tap like this one only when you trust it.
+Installing a formula by its full name, as above, trusts that one formula.
+`fileregister`, `matterbase` and `mark-twin` depend on other formulae here,
+so trust the tap once before you install them:
+
+```sh
+brew tap rhsev/tap
+brew trust rhsev/tap
+brew install fileregister
+```
+
 | Formula | Installs | What it is |
 |---|---|---|
 | `grubber` | `grubber` | Data retrieval for Markdown and other text files with metadata |
