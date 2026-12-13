@@ -6,24 +6,12 @@ class Fileanchor < Formula
   license "PolyForm-Noncommercial-1.0.0"
   head "https://github.com/rhsev/fileanchor.git", branch: "main"
 
-  on_macos do
-    depends_on macos: :ventura
-  end
-
-  on_linux do
-    depends_on "go" => :build
-  end
+  depends_on macos: :ventura
 
   def install
-    if OS.mac?
-      # The macOS engine is Swift and builds with the Command Line Tools.
-      system "swift", "build", "--disable-sandbox", "-c", "release", "--product", "fileanchor"
-      bin.install ".build/release/fileanchor"
-    else
-      # The Linux engine is Go and follows the same wire protocol.
-      ldflags = "-s -w -X main.version=#{version}"
-      system "go", "build", *std_go_args(ldflags:), "./linux"
-    end
+    # Built with the Swift compiler of the Command Line Tools.
+    system "swift", "build", "--disable-sandbox", "-c", "release", "--product", "fileanchor"
+    bin.install ".build/release/fileanchor"
   end
 
   test do
