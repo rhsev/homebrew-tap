@@ -38,3 +38,13 @@ On Linux, take the binaries from each project's release page.
 
 `fileanchor` and `fileregister` are under the PolyForm Noncommercial License,
 the others under MIT.
+
+## Updating a formula
+
+After a release, `scripts/bump` writes the new version and checksums:
+
+```sh
+scripts/bump grubber      # the latest release
+scripts/bump --all        # every formula
+scripts/bump -n --all     # only show what would change
+```

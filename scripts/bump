@@ -1,0 +1,105 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Brings a formula up to a release: new version, new URLs, new checksums.
+#
+#   scripts/bump grubber            the latest release on GitHub
+#   scripts/bump grubber 0.23.0     this version
+#   scripts/bump --all              every formula, each to its latest release
+#   scripts/bump -n ...             show what would change, write nothing
+#
+# The repository comes from the formula's homepage, the old version from its
+# version line or its first URL. Every URL gets the new version in place of
+# the old one, is downloaded once, and the sha256 line after it is replaced.
+# Needs curl and shasum. Works with the Ruby that ships with macOS.
+
+require "json"
+require "open3"
+require "tmpdir"
+
+FORMULA_DIR = ENV.fetch("FORMULA_DIR", File.expand_path("../Formula", __dir__))
+
+def fail!(msg)
+  warn "bump: #{msg}"
+  exit 1
+end
+
+def curl(*args)
+  out, err, status = Open3.capture3("curl", "-fsSL", "--max-time", "120", *args)
+  fail!("curl #{args.last}: #{err.strip}") unless status.success?
+  out
+end
+
+def latest_version(repo)
+  tag = JSON.parse(curl("https://api.github.com/repos/#{repo}/releases/latest")).fetch("tag_name")
+  tag.sub(/\Av/, "")
+end
+
+def sha256_of(url)
+  Dir.mktmpdir("bump") do |dir|
+    file = File.join(dir, "download")
+    curl("-o", file, url)
+    out, status = Open3.capture2("shasum", "-a", "256", file)
+    fail!("shasum failed for #{url}") unless status.success?
+    out.split.first
+  end
+end
+
+# Returns true when the formula changed (or would change with dry_run).
+def bump(name, wanted, dry_run)
+  path = File.join(FORMULA_DIR, "#{name}.rb")
+  fail!("no formula #{path}") unless File.file?(path)
+  lines = File.readlines(path)
+
+  repo = lines.join[%r{homepage "https://github\.com/([^"]+)"}, 1]
+  fail!("#{name}: no GitHub homepage") unless repo
+  urls = lines.each_index.select { |i| lines[i] =~ /^\s*url "/ }
+  fail!("#{name}: no url") if urls.empty?
+
+  old = lines.join[/^\s*version "([^"]+)"/, 1] ||
+        lines[urls.first][%r{/(?:download|tags)/v?(\d[\w.]*?)(?:\.tar\.gz|\.zip|/)}, 1]
+  fail!("#{name}: cannot tell the current version") unless old
+  new = wanted || latest_version(repo)
+
+  if old == new
+    puts "#{name}: #{old}, up to date"
+    return false
+  end
+  puts "#{name}: #{old} -> #{new}"
+
+  urls.each do |i|
+    fail!("#{name}: url without the version #{old}: #{lines[i].strip}") unless lines[i].include?(old)
+    lines[i] = lines[i].gsub(old, new)
+    url = lines[i][/"([^"]+)"/, 1]
+    sha_at = (i + 1...lines.size).find { |j| lines[j] =~ /^\s*sha256 "/ }
+    fail!("#{name}: no sha256 after #{url}") unless sha_at
+    sum = sha256_of(url)
+    lines[sha_at] = lines[sha_at].sub(/"[0-9a-f]+"/, %("#{sum}"))
+    puts "  #{File.basename(url)}  #{sum}"
+  end
+  lines.map! { |l| l =~ /^\s*version "/ ? l.sub(/"[^"]+"/, %("#{new}")) : l }
+
+  File.write(path, lines.join) unless dry_run
+  true
+end
+
+args = ARGV.dup
+dry_run = !args.delete("-n").nil?
+all = !args.delete("--all").nil?
+
+if all
+  fail!("--all takes no formula name") unless args.empty?
+  names = Dir[File.join(FORMULA_DIR, "*.rb")].sort.map { |f| File.basename(f, ".rb") }
+  changed = names.select { |n| bump(n, nil, dry_run) }
+else
+  fail!("usage: scripts/bump [-n] NAME [VERSION] | scripts/bump [-n] --all") unless (1..2).cover?(args.size)
+  changed = bump(args[0], args[1]&.sub(/\Av/, ""), dry_run) ? [args[0]] : []
+end
+
+if changed.empty?
+  puts "nothing to do"
+elsif dry_run
+  puts "dry run, nothing written"
+else
+  puts "written: #{changed.join(", ")}. Check with: brew style Formula/*.rb"
+end
