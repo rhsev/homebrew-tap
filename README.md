@@ -9,8 +9,8 @@ brew install rhsev/tap/grubber
 
 Homebrew loads formulae from a tap like this one only when you trust it.
 Installing a formula by its full name, as above, trusts that one formula.
-`fileregister`, `matterbase` and `mark-twin` depend on other formulae here,
-so trust the tap once before you install them:
+`fileregister`, `matterbase`, `mark-twin` and `album-kit` depend on other
+formulae here, so trust the tap once before you install them:
 
 ```sh
 brew tap rhsev/tap
@@ -25,6 +25,7 @@ brew install fileregister
 | `fileregister` | `register` | Tagging and reference layer for files, with permanent ids |
 | `matterbase` | `matterbase` | Table view on frontmatter and YAML records in Markdown notes |
 | `mark-twin` | `twin` | Sync configuration between hosts from Markdown files |
+| `album-kit` | `album-kit` | Photo albums from a Markdown note, for a Hugo website or as a folder |
 
 | Cask | Installs | What it is |
 |---|---|---|
@@ -35,12 +36,13 @@ brew install --cask rhsev/tap/ticker
 ```
 
 The formulae are for macOS. `grubber`, `matterbase` and `mark-twin` install
-the release binary for Apple Silicon or Intel. `fileregister` installs the
-release binary for Apple Silicon. `fileanchor` is built from source with the
-Swift compiler of the Command Line Tools.
+the release binary for Apple Silicon or Intel. `fileregister` and `album-kit`
+install the release binary for Apple Silicon. `fileanchor` is built from
+source with the Swift compiler of the Command Line Tools.
 
 `fileregister`, `matterbase` and `mark-twin` install `grubber` with them,
-`fileregister` also installs `fileanchor`.
+`fileregister` also installs `fileanchor`. `album-kit` installs `fileregister`
+and Hugo.
 
 On Linux, take the binaries from each project's release page.
 
