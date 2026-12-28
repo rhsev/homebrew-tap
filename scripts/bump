@@ -1,16 +1,17 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-# Brings a formula up to a release: new version, new URLs, new checksums.
+# Brings a formula or cask up to a release: new version, new URLs, new checksums.
 #
 #   scripts/bump grubber            the latest release on GitHub
 #   scripts/bump grubber 0.23.0     this version
-#   scripts/bump --all              every formula, each to its latest release
+#   scripts/bump --all              every formula and cask, each to its latest release
 #   scripts/bump -n ...             show what would change, write nothing
 #
 # The repository comes from the formula's homepage, the old version from its
 # version line or its first URL. Every URL gets the new version in place of
 # the old one, is downloaded once, and the sha256 line after it is replaced.
+# A cask has one URL built from #{version}, and its one sha256 line comes first.
 # Needs curl and shasum. Works with the Ruby that ships with macOS.
 
 require "json"
@@ -18,6 +19,7 @@ require "open3"
 require "tmpdir"
 
 FORMULA_DIR = ENV.fetch("FORMULA_DIR", File.expand_path("../Formula", __dir__))
+CASK_DIR = ENV.fetch("CASK_DIR", File.expand_path("../Casks", __dir__))
 
 def fail!(msg)
   warn "bump: #{msg}"
@@ -45,10 +47,16 @@ def sha256_of(url)
   end
 end
 
-# Returns true when the formula changed (or would change with dry_run).
+# The formula or cask file for a name.
+def path_for(name)
+  [FORMULA_DIR, CASK_DIR].map { |d| File.join(d, "#{name}.rb") }.find { |f| File.file?(f) } ||
+    fail!("no formula or cask #{name}")
+end
+
+# Returns true when the file changed (or would change with dry_run).
 def bump(name, wanted, dry_run)
-  path = File.join(FORMULA_DIR, "#{name}.rb")
-  fail!("no formula #{path}") unless File.file?(path)
+  path = path_for(name)
+  cask = File.dirname(path) == CASK_DIR
   lines = File.readlines(path)
 
   repo = lines.join[%r{homepage "https://github\.com/([^"]+)"}, 1]
@@ -68,11 +76,13 @@ def bump(name, wanted, dry_run)
   puts "#{name}: #{old} -> #{new}"
 
   urls.each do |i|
-    fail!("#{name}: url without the version #{old}: #{lines[i].strip}") unless lines[i].include?(old)
-    lines[i] = lines[i].gsub(old, new)
-    url = lines[i][/"([^"]+)"/, 1]
-    sha_at = (i + 1...lines.size).find { |j| lines[j] =~ /^\s*sha256 "/ }
-    fail!("#{name}: no sha256 after #{url}") unless sha_at
+    placeholder = cask ? '#{version}' : old
+    fail!("#{name}: url without #{placeholder}: #{lines[i].strip}") unless lines[i].include?(placeholder)
+    lines[i] = lines[i].gsub(old, new) unless cask
+    url = lines[i][/"([^"]+)"/, 1].gsub('#{version}', new)
+    from = cask ? 0 : i + 1
+    sha_at = (from...lines.size).find { |j| lines[j] =~ /^\s*sha256 "/ }
+    fail!("#{name}: no sha256 for #{url}") unless sha_at
     sum = sha256_of(url)
     lines[sha_at] = lines[sha_at].sub(/"[0-9a-f]+"/, %("#{sum}"))
     puts "  #{File.basename(url)}  #{sum}"
@@ -88,8 +98,8 @@ dry_run = !args.delete("-n").nil?
 all = !args.delete("--all").nil?
 
 if all
-  fail!("--all takes no formula name") unless args.empty?
-  names = Dir[File.join(FORMULA_DIR, "*.rb")].sort.map { |f| File.basename(f, ".rb") }
+  fail!("--all takes no name") unless args.empty?
+  names = [FORMULA_DIR, CASK_DIR].flat_map { |d| Dir[File.join(d, "*.rb")].sort }.map { |f| File.basename(f, ".rb") }
   changed = names.select { |n| bump(n, nil, dry_run) }
 else
   fail!("usage: scripts/bump [-n] NAME [VERSION] | scripts/bump [-n] --all") unless (1..2).cover?(args.size)
@@ -101,5 +111,5 @@ if changed.empty?
 elsif dry_run
   puts "dry run, nothing written"
 else
-  puts "written: #{changed.join(", ")}. Check with: brew style Formula/*.rb"
+  puts "written: #{changed.join(", ")}. Check with: brew style Formula/*.rb Casks/*.rb"
 end

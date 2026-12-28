@@ -1,6 +1,6 @@
 # rhsev/tap
 
-Homebrew formulae for the command-line tools at
+Homebrew formulae and casks for the tools at
 [github.com/rhsev](https://github.com/rhsev).
 
 ```sh
@@ -26,6 +26,14 @@ brew install fileregister
 | `matterbase` | `matterbase` | Table view on frontmatter and YAML records in Markdown notes |
 | `mark-twin` | `twin` | Sync configuration between hosts from Markdown files |
 
+| Cask | Installs | What it is |
+|---|---|---|
+| `ticker` | `Ticker.app`, `ticker` | LED dot-matrix ticker for the menu bar, Apple Silicon only |
+
+```sh
+brew install --cask rhsev/tap/ticker
+```
+
 The formulae are for macOS. `grubber`, `matterbase` and `mark-twin` install
 the release binary for Apple Silicon or Intel. `fileregister` installs the
 release binary for Apple Silicon. `fileanchor` is built from source with the
@@ -39,12 +47,12 @@ On Linux, take the binaries from each project's release page.
 `fileanchor` and `fileregister` are under the PolyForm Noncommercial License,
 the others under MIT.
 
-## Updating a formula
+## Updating a formula or cask
 
 After a release, `scripts/bump` writes the new version and checksums:
 
 ```sh
 scripts/bump grubber      # the latest release
-scripts/bump --all        # every formula
+scripts/bump --all        # every formula and cask
 scripts/bump -n --all     # only show what would change
 ```
