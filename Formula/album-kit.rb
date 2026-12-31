@@ -1,5 +1,5 @@
 class AlbumKit < Formula
-  desc "Photo albums from a Markdown note, for a Hugo website or as a folder"
+  desc "Photo albums from a Markdown note, for a Hugo website or a document"
   homepage "https://github.com/rhsev/album-kit"
   url "https://github.com/rhsev/album-kit/releases/download/v0.1.0/album-kit-macos-arm64"
   version "0.1.0"

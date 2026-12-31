@@ -25,7 +25,7 @@ brew install fileregister
 | `fileregister` | `register` | Tagging and reference layer for files, with permanent ids |
 | `matterbase` | `matterbase` | Table view on frontmatter and YAML records in Markdown notes |
 | `mark-twin` | `twin` | Sync configuration between hosts from Markdown files |
-| `album-kit` | `album-kit` | Photo albums from a Markdown note, for a Hugo website or as a folder |
+| `album-kit` | `album-kit` | Photo albums from a Markdown note, for a Hugo website or a document |
 
 | Cask | Installs | What it is |
 |---|---|---|
