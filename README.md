@@ -30,6 +30,7 @@ brew install fileregister
 | Cask | Installs | What it is |
 |---|---|---|
 | `ticker` | `Ticker.app`, `ticker` | LED dot-matrix ticker for the menu bar, Apple Silicon only |
+| `offpiste` | `offpiste.app` | Scrolls one window while you work in another, macOS 27.3 or later |
 
 ```sh
 brew install --cask rhsev/tap/ticker
