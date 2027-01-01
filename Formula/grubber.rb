@@ -2,13 +2,13 @@ class Grubber < Formula
   desc "Data retrieval for Markdown and other text files with metadata"
   homepage "https://github.com/rhsev/grubber"
   if Hardware::CPU.arm?
-    url "https://github.com/rhsev/grubber/releases/download/v0.22.1/grubber-macos-arm64"
-    sha256 "a2d5f055503f045418b9da4af9d630b61baeaf328e4f6e0c7bd450b6e8f08af1"
+    url "https://github.com/rhsev/grubber/releases/download/v0.22.2/grubber-macos-arm64"
+    sha256 "4370f0ec853c143bfd300a34fd14948e6648406ab4feadb3109d417419d70354"
   else
-    url "https://github.com/rhsev/grubber/releases/download/v0.22.1/grubber-macos-amd64"
-    sha256 "e11103913eb9a099a7b5890d2bda293174c575b688029371decc699367bcce7a"
+    url "https://github.com/rhsev/grubber/releases/download/v0.22.2/grubber-macos-amd64"
+    sha256 "28e632d4aa5d4e0aad22c9d6af161c7319a78538cf029ce181d78f7075bebaba"
   end
-  version "0.22.1"
+  version "0.22.2"
   license "MIT"
 
   depends_on :macos
