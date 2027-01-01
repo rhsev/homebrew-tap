@@ -1,9 +1,9 @@
 class Fileregister < Formula
   desc "Tagging and reference layer for files in plain text, with permanent ids"
   homepage "https://github.com/rhsev/fileregister"
-  url "https://github.com/rhsev/fileregister/releases/download/v2.11.0/fileregister-macos-arm64.tar.gz"
-  version "2.11.0"
-  sha256 "4a8f754cac4ecf6b4bf6f1043ec6d87189d48636436ca0ea1477ad476ed4a55c"
+  url "https://github.com/rhsev/fileregister/releases/download/v2.12.0/fileregister-macos-arm64.tar.gz"
+  version "2.12.0"
+  sha256 "2d19c9b8cb366fca22c5e2444087ae8909e37f41e96a29773c0c78c8235f88bc"
   license "PolyForm-Noncommercial-1.0.0"
 
   depends_on arch: :arm64
