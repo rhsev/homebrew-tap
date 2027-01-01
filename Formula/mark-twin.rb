@@ -2,13 +2,13 @@ class MarkTwin < Formula
   desc "Sync configuration between hosts from self-documenting Markdown files"
   homepage "https://github.com/rhsev/mark-twin"
   if Hardware::CPU.arm?
-    url "https://github.com/rhsev/mark-twin/releases/download/v1.6.2/twin-macos-arm64"
-    sha256 "e8f1505e2f14fc7681465475a39bd0ee947039b3e3afa00b6ff956f6bc6b3b61"
+    url "https://github.com/rhsev/mark-twin/releases/download/v1.7.0/twin-macos-arm64"
+    sha256 "b082241218b710f5e1c035ecc4d01a911a4c369fd934f75be300687bc42b488b"
   else
-    url "https://github.com/rhsev/mark-twin/releases/download/v1.6.2/twin-macos-amd64"
-    sha256 "661957cdde7416c0389c9bc04367711422a061498bb9914709a0a168eea9ec01"
+    url "https://github.com/rhsev/mark-twin/releases/download/v1.7.0/twin-macos-amd64"
+    sha256 "9e96863f397f7e020c1982e326b478611170a148e516a2a55c56c62e4a782ce0"
   end
-  version "1.6.2"
+  version "1.7.0"
   license "MIT"
 
   depends_on :macos
